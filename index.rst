@@ -74,7 +74,7 @@ Procedure
 
 #. Create a DM ticket (Team = Telescope and Site) to update the config file in the `ts_config_latiss <https://github.com/lsst-ts/ts_config_latiss>`_ repository.
    Use the previous configs as the reference for the correct values of filter names and focus offsets. 
-   Follow the `TSSW development process <https://tssw-developer.lsst.io/work_management/development_workflow.html#development-workflow-release-process>`_ to tag and release a new version of the `ts_config_latiss <https://github.com/lsst-ts/ts_config_latiss>`_ package once the changes are merged.
+   Follow the `OSW development process <https://tssw-developer.lsst.io/work_management/development_workflow.html#development-workflow-release-process>`_ to tag and release a new version of the `ts_config_latiss <https://github.com/lsst-ts/ts_config_latiss>`_ package once the changes are merged.
 
 #. If you are installing a new, previously unused filter, you will also need to open a PR to update the the `filters definition file <https://github.com/lsst/obs_lsst/blob/main/python/lsst/obs/lsst/filters.py>`_. 
    Follow the DM development process of making a ticket, making the change, running the CI tests, and getting it reviewed and merged. 
@@ -95,22 +95,29 @@ Procedure
    - **At BTS**: /repo/LATISS
    - **At TTS**: /repo/LATISS
 
-#. Update the cycle build. Change the weekly version of summit_utils, summit_extras, atmospec, spectractor, lsst-sqre to use the new DM weekly.
-
-#. Rebuild the following containers using the `current cycle build on jenkins <https://ts-cycle-build.lsst.io/user-guide/user-guide.html#fig-jenkins-build-with-parameters>`_
+#. Rebuild the following OSW containers using the `current cycle build on jenkins <https://ts-cycle-build.lsst.io/user-guide/user-guide.html#fig-jenkins-build-with-parameters>`_
 
    - deploy_lsstsqre
    - build_scriptqueue
-   - rapid_analysis
    - build-sciplat
    - build-sciplat-recommended
    - build-oods
 
-#. Once the container builds are complete, redeploy the ATOODS container and rubinTV pods. 
+#. The rapid analysis pods and rubinTV services will also need to updated to use the new weekly. 
+A request for this update can be submitted on the #rapid-analysis slack channel. 
+
+#. Once the container builds are complete, they are ready to deploy and test on the BTS. 
+At a minimum, you should test that images can be acquired in all of the newly deployed filters, 
+that the images are ingested in the Butler repo at BTS,
+and that the images and their metadata are properly displayed on RubinTV. 
+Once these tests are complete, you are ready to request deployment authorization at the Summit. 
+
+#. Once the deployment at the summit is authorized, redeploy the ATOODS container and ATQueue pods. 
 
 #. The USDF embargo Butler auto ingestion service must also be restarted with the appropriate weekly, after registering the instrument in the embargo Butler repo (and also the main Butler repo).
+   This can be requested on the #usdf-data-curation channel on Slack.
 
-#. After the filter is physically installed, and before taking any images, update the ATSpecgtrograph CSC to use the tag (or branch) containing the new config.
+#. After the filter is physically installed, and before taking any images, update the ATSpectrograph CSC to use the tag (or branch) containing the new config.
    This needs to be done either inside the container (temporary) or by updating the cycle.env file, then rebuilding and redeploying the ATSpectrograph CSC (which is the proper way). 
 
 #. Once the new version of the ATSpectrograph CSC is deployed you are ready to enable the spectrograph and take a few test images with the new configuration.
